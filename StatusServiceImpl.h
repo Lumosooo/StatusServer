@@ -19,6 +19,8 @@ struct ChatServer {
 	std::string name;
 	int con_count;
 };
+
+//final 禁止该类被其他类继承
 class StatusServiceImpl final : public StatusService::Service
 {
 public:

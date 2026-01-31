@@ -25,6 +25,7 @@ Status StatusServiceImpl::GetChatServer(ServerContext* context, const GetChatSer
 	reply->set_token(generate_unique_string());
 	//std::cout << "GetChatServer token:" << reply->token() << " host:" << reply->host() << " port:" << reply->port() << std::endl;
 	insertToken(request->uid(), reply->token());
+	//std::cout << "StatusServiceImpl::GetChatServer success" << std::endl;
 	return Status::OK;// 这里gRPC框架会自动把reply发送给GateServer
 }
 
@@ -48,13 +49,14 @@ StatusServiceImpl::StatusServiceImpl()
 ChatServer StatusServiceImpl::getChatServer() {
 	std::lock_guard<std::mutex> guard(_server_mtx);
 	auto minServer = _servers.begin()->second;
-	// 使用范围基于for循环
+	// 使用范围基于for循环遍历 得到连接数量最少的ChatServer
 	for (const auto& server : _servers) {
 		if (server.second.con_count < minServer.con_count) {
 			minServer = server.second;
 		}
 	}
 
+	std::cout << "minServer.name = " << minServer.name << std::endl;
 	return minServer;
 }
 
