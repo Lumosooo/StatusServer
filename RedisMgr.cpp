@@ -134,34 +134,35 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
 
 //向Redis中设置键值对
 bool RedisMgr::Set(const std::string& key, const std::string& value) {
+    //执行redis命令行
     auto connect = con_pool_->getConnection();
     if (connect == nullptr) {
-        std::cout << "Redis连接池 Get错误" << std::endl;
         return false;
     }
-    //执行redis命令行
     auto reply = (redisReply*)redisCommand(connect, "SET %s %s", key.c_str(), value.c_str());
 
     //如果返回NULL则说明执行失败
     if (NULL == reply)
     {
         std::cout << "Execut command [ SET " << key << "  " << value << " ] failure ! " << std::endl;
-        freeReplyObject(reply);
+        //freeReplyObject(reply);
+        con_pool_->returnConnection(connect);
         return false;
     }
 
     //如果执行失败则释放连接
-    //响应类型必须是REDIS_REPLY_STATUS（状态回复） 响应内容必须是"OK"
     if (!(reply->type == REDIS_REPLY_STATUS && (strcmp(reply->str, "OK") == 0 || strcmp(reply->str, "ok") == 0)))
     {
         std::cout << "Execut command [ SET " << key << "  " << value << " ] failure ! " << std::endl;
         freeReplyObject(reply);
+        con_pool_->returnConnection(connect);
         return false;
     }
 
     //执行成功 释放redisCommand执行后返回的redisReply所占用的内存
     freeReplyObject(reply);
     std::cout << "Execut command [ SET " << key << "  " << value << " ] success ! " << std::endl;
+    con_pool_->returnConnection(connect);
     return true;
 }
 
